@@ -1,9 +1,16 @@
 import { createInterface } from 'node:readline/promises';
+import { stat } from 'node:fs/promises';
 import { stdin, stdout } from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 const REQUEST_COUNT = 10;
 const REQUEST_TIMEOUT_MS = 30_000;
 const BYTES_PER_MIB = 1024 ** 2;
+const BYTES_PER_KIB = 1024;
+const DEFAULT_IMAGE_PROJECT_PATH = 'assets/sample-download.png';
+const DEFAULT_IMAGE_FILE_PATH = fileURLToPath(
+  new URL('../assets/sample-download.png', import.meta.url),
+);
 const DEFAULT_IMAGE_URL =
   'https://raw.githubusercontent.com/argab/test_node_console_http/main/assets/sample-download.png';
 
@@ -48,12 +55,22 @@ async function downloadOnce(url, requestNumber) {
 }
 
 async function main() {
+  const imageInfo = await stat(DEFAULT_IMAGE_FILE_PATH);
+
+  console.log('Тестовое изображение по умолчанию:');
+  console.log(`  Файл в проекте: ${DEFAULT_IMAGE_PROJECT_PATH}`);
+  console.log(`  Полный путь: ${DEFAULT_IMAGE_FILE_PATH}`);
+  console.log('  Формат: PNG');
+  console.log('  Размер изображения: 1024 × 683 px');
+  console.log(
+    `  Размер файла: ${(imageInfo.size / BYTES_PER_KIB).toFixed(1)} KiB (${imageInfo.size.toLocaleString('ru-RU')} байт)`,
+  );
+  console.log(`  URL загрузки: ${DEFAULT_IMAGE_URL}`);
+  console.log('Ответы замера читаются в памяти и не сохраняются на диск.\n');
+
   const terminal = createInterface({ input: stdin, output: stdout });
   const input = await terminal.question(
-    `Введите URL для замера.\n` +
-      `Если оставить ввод пустым, будет использовано тестовое изображение из репозитория:\n` +
-      `${DEFAULT_IMAGE_URL}\n` +
-      'URL: ',
+    'Введите URL для замера или нажмите Enter, чтобы использовать изображение выше.\nURL: ',
   );
   terminal.close();
   const url = parseUrl(input.trim() || DEFAULT_IMAGE_URL);
