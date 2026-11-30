@@ -1,0 +1,13 @@
+{
+  "name": "test-node-console-http",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small CLI tool for measuring HTTP download speed",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
